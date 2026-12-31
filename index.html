@@ -57,9 +57,13 @@ main{flex:1;display:flex;flex-direction:column;min-height:0}
 .pop{animation:pop .45s ease-out;transform-box:fill-box;transform-origin:center}@keyframes pop{from{transform:scale(.3)}70%{transform:scale(1.12)}}
 [role=button]{cursor:pointer}
 @media(min-width:760px) and (max-height:640px){main{flex-direction:row}#stage{flex:1 1 52%}#panel{flex:1 1 48%;padding:26px 24px;align-content:center;overflow:auto}}
+#grown2{justify-self:center;background:none;text-decoration:underline;text-underline-offset:4px;font-size:17px;padding:0 16px}
+@media(max-width:759px) and (max-height:700px){body{font-size:17px;line-height:1.3}header{padding:4px 10px}header strong{font-size:18px!important;white-space:nowrap}header button{padding:0 11px;font-size:15px}
+#stage{min-height:176px}#panel{padding:15px 14px 12px;gap:9px}h1{font-size:28px}h2{font-size:20px}#opts{gap:9px}#opts button{padding:5px 4px 7px;font-size:15px;gap:2px}#opts svg{width:min(62px,100%)}#go{min-height:50px;font-size:20px}}
+@media(max-width:759px) and (max-height:600px){body{font-size:16px}#stage{min-height:160px}#panel{gap:7px}#opts svg{width:min(52px,100%)}#opts button{font-size:14px}}
 </style>
 <main><div id="stage"><div id="scene"></div><svg id="flags" viewBox="0 0 300 44" role="img"></svg><div id="party" aria-hidden="true"></div></div>
-<section id="panel" aria-live="polite"><div><h1 id="title"></h1><h2 id="q"></h2></div><p id="text"></p><div id="opts"></div><p id="hint" hidden></p><button id="go"></button></section></main>
+<section id="panel" aria-live="polite"><div><h1 id="title"></h1><h2 id="q"></h2></div><p id="text"></p><div id="opts"></div><p id="hint" hidden></p><button id="go"></button><button id="grown2" hidden></button></section></main>
 <style>
 #sheet{position:fixed;inset:0;background:var(--cream);z-index:5;overflow:auto;padding:22px max(20px,calc(50vw - 300px)) 34px}
 #sheet h2{margin:20px 0 6px}#sheet a{color:#8c2d18;font-weight:800}
@@ -132,7 +136,14 @@ const S=[
  a:[[["Flower","Cvijet"],flower(50,50,40)],[["Leaf","List"],leaf(50,50,1.35)],[["Star","Zvijezda"],star(50,50,1.15)]],
  ok:[0],hint:["Say it out loud: flower, leaf, flower, leaf...","Reci naglas: cvijet, list, cvijet, list..."],
  yes:["Hop, hop, hop! They are across the stream, and their feet are dry.","Hop, hop, hop! Prešli su potok, a noge su im suhe."],
- draw:d=>{const water=`<g transform="translate(0 ${d?-108:0})"><g ${wx()}><path d="M0 452Q200 424 400 446T800 436V548Q560 562 380 546T0 548Z" fill="#6fb3bf"/><path d="M40 470q30-12 60 0M640 468q30-12 60 0M330 540q30-12 60 0" stroke="#d6eff0" stroke-width="4" fill="none" stroke-linecap="round"/></g>${[0,1,2,3,4].map(i=>`<g transform="translate(${212+i*94} ${498+(i%2)*10})"><ellipse cy="9" rx="43" ry="21" fill="#3c7f8c"/><ellipse rx="43" ry="21" fill="${i<4||d?'#efe0c3':'#ffffff66'}" ${i==4&&!d?'stroke="#fff" stroke-width="4" stroke-dasharray="8 7"':''}/>${i==4&&!d?'<text y="11" text-anchor="middle" font-size="32" font-weight="800" fill="#24504c">?</text>':i%2?leaf(0,-1,.55):flower(0,0,18)}</g>`).join('')}</g>`;return world(2,water+(d?lara(312,424,.9,'happy')+pip(492,424,.88,'happy',-1):lara(330,328,.95,'o')+pip(450,322,.92,'calm',-1)))}},
+ draw:d=>{
+  const P=d?[[392,322,.46],[418,344,.53],[384,369,.62],[419,397,.71],[396,430,.82]]:[[352,392,.66],[446,414,.76],[350,443,.88],[452,474,1],[372,511,1.14]];
+  const SH=['M-44-3C-42-17-22-21-3-20S36-19 43-6 34 17 9 18-40 16-44-3Z','M-42 2C-45-12-27-18-10-17S28-23 41-9 40 13 19 16-38 17-42 2Z','M-45-1C-41-15-24-16-8-20S31-16 44-3 31 15 11 19-43 14-45-1Z','M-41-5C-35-19-15-18 4-19S41-15 42 0 26 18 5 17-46 13-41-5Z','M-46 0C-44-16-20-20-1-20S40-18 45-2 33 18 8 19-45 17-46 0Z'];
+  const C=['#d9cbb0','#cfc3ad','#ded0b4','#d3c6ab','#dccdaf'];
+  const stone=([x,y,k],i)=>{const q=i==4&&!d;return`<g transform="translate(${x} ${y}) scale(${k})"><path d="${SH[i]}" transform="translate(3 17) scale(1.09 1)" fill="#4f97a4"/>${q?`<path d="${SH[i]}" fill="#ffffff80" stroke="#fff" stroke-width="4" stroke-dasharray="9 7"/><text y="12" text-anchor="middle" font-size="35" font-weight="800" fill="#24504c">?</text>`:`<path d="${SH[i]}" transform="translate(0 10)" fill="#9c8f78"/><path d="${SH[i]}" fill="${C[i]}"/><path d="M-30-7Q-14-15 6-14" stroke="#fff6e0" stroke-width="3" stroke-linecap="round" fill="none" opacity=".75"/><g transform="translate(0 -1) scale(1 .74)">${i%2?leaf(0,0,.6):flower(0,0,20)}</g>`}</g>`};
+  const top=d?300:366,bot=d?452:546,w=y=>`<path d="${y}" stroke="#d6eff0" stroke-width="4" fill="none" stroke-linecap="round"/>`;
+  const water=`<g ${wx()}><path d="M0 ${top+6}Q200 ${top-12} 400 ${top}T800 ${top-6}V${bot-4}Q600 ${bot+10} 400 ${bot-2}T0 ${bot}Z" fill="#6fb3bf"/><path d="M0 ${top+6}Q200 ${top-12} 400 ${top}T800 ${top-6}" stroke="#4e8a57" stroke-width="7" fill="none"/>${w(`M230 ${top+48}q22-9 44 0M560 ${top+40}q22-9 44 0M216 ${top+112}q26-10 52 0M545 ${top+104}q26-10 52 0M40 ${top+70}q30-12 60 0M690 ${top+84}q30-12 60 0`)}</g>`;
+  return world(2,water+P.map(stone).join('')+(d?lara(284,434,.75,'happy')+pip(519,432,.75,'happy',-1):lara(350,284,.74,'o')+pip(452,282,.72,'calm',-1)))}},
 {alt:["Pip under a tree with a kite in it","Pip ispod stabla, a u krošnji je zmaj"],text:["Oh, no! The wind takes Pip's kite. Now it is stuck in a tree.","Fijuuu! Vjetar je odnio Pipova zmaja. Zapeo je na stablu."],q:["How does Pip feel?","Kako se Pip osjeća?"],
  a:[[["Sad","Tužno"],face('sad')],[["Happy","Sretno"],face('happy')],[["Sleepy","Pospano"],face('sleepy')]],
  ok:[0],hint:["Look at Pip's mouth and eyes.","Pogledaj Pipova usta i oči."],
@@ -180,7 +191,7 @@ function show(voice=true){
  $('text').textContent=done?t(s.a&&Array.isArray(s.yes[0])?s.yes[pick]:s.yes):t(s.text);
  $('opts').hidden=!(q&&s.a);$('opts').innerHTML=q&&s.a?order.map(i=>`<button data-a="${i}"><svg viewBox="0 0 100 100" aria-hidden="true">${s.a[i][1]}</svg>${t(s.a[i][0])}</button>`).join(''):'';
  $('hint').hidden=!(q&&s.find);if(s.find)$('hint').textContent=t(W.n)+found.length+' / 3';
- $('go').hidden=q;$('go').textContent=t(s.go||W.next);$('grown').textContent=t(W.grown);paint();icon();if(voice)tell(lines())
+ $('go').hidden=q;$('go').textContent=t(s.go||W.next);$('grown').textContent=$('grown2').textContent=t(W.grown);$('grown2').hidden=step!=7;paint();icon();if(voice)tell(lines())
 }
 function paint(){const b=$('stage').getBoundingClientRect();wide=Math.max(1,b.width/Math.max(1,b.height)*.7);$('scene').innerHTML=S[step].draw(done)}
 addEventListener('resize',paint);
@@ -198,7 +209,7 @@ function sheet(){hush();$('sheet').innerHTML=t([
 `<h1>For grown-ups</h1><p style="margin-top:10px">A quiet picture story for ages 5 to 7. It takes about five minutes, so it fits a wait at a restaurant or in a queue. A voice reads the story aloud. Tap the speaker at the top to switch it off, for example in a restaurant.</p><h2>Play it together</h2><p>Listen to the question together and let your child tap. There is no losing: a wrong tap gives a small clue. After each answer, ask “Why do you think so?”</p><h2>What it practises</h2><p>Thinking ahead, patterns, naming feelings, kind words when someone says “Not yet”, fair sharing and careful looking.</p><h2>Private and free</h2><p>The game has no accounts and no ads. It does not ask for your child's name or save any answers.</p><h2>Something to print at home</h2><p>Lara and Pip have a free five-minute game about joining in, “Can I Play Too?”: <a href="https://payhip.com/b/SkR25">payhip.com/b/SkR25</a></p><p style="margin-top:16px;font-size:16px">Ama's Corner. Pictures, voice and code were made with the help of AI. Voice: designed with VoxCPM2 (Apache 2.0).</p><h2>Language</h2>`,
 `<h1>Za roditelje</h1><p style="margin-top:10px">Mirna slikovna priča za djecu od 5 do 7 godina. Traje oko pet minuta, taman dok čekate hranu ili stojite u redu. Zvuka nema dok ne dodirnete „Pročitaj“. Snimljeni glas zasad postoji samo na engleskom.</p><h2>Igrajte zajedno</h2><p>Pročitajte pitanje naglas, a dijete neka dodirne sliku. Ovdje se ne može izgubiti: pogrešan odgovor daje mali savjet. Nakon svakog odgovora pitajte: „Zašto tako misliš?“</p><h2>Što dijete vježba</h2><p>Planiranje, nizove, prepoznavanje osjećaja, lijepe riječi kad netko kaže „Još ne“, pravedno dijeljenje i pažljivo promatranje.</p><h2>Privatno i besplatno</h2><p>Igra nema račune ni oglase. Ne traži djetetovo ime i ne sprema odgovore.</p><h2>Nešto za ispis kod kuće</h2><p>Lara i Pip imaju i besplatnu igru o uključivanju u društvo, „Can I Play Too?“ (na engleskom): <a href="https://payhip.com/b/SkR25">payhip.com/b/SkR25</a></p><p style="margin-top:16px;font-size:16px">Ama's Corner. Slike, glas i kod izrađeni su uz pomoć umjetne inteligencije. Glas: oblikovan modelom VoxCPM2 (Apache 2.0).</p><h2>Jezik</h2>`])
 +`<div class="row"><button data-l="0" aria-pressed="${!L}">English</button><button data-l="1" aria-pressed="${!!L}">Hrvatski</button></div><div class="row" style="margin-top:26px"><button id="back">${t(['Back to the game','Natrag na igru'])}</button></div>`;$('sheet').hidden=false}
-$('grown').onclick=sheet;
+$('grown').onclick=$('grown2').onclick=sheet;
 $('sheet').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.l){L=+b.dataset.l;show(false);sheet()}else{$('sheet').hidden=true;tell(lines())}};
 document.addEventListener('keydown',e=>{if(e.key=='Escape')$('sheet').hidden=true});
 const start=d=>{if(d&&S[d.step]){L=d.L?1:0;step=d.step;done=!!d.done;found=d.found||[];pick=d.pick|0}show()};
